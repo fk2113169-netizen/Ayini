@@ -9,10 +9,15 @@
 *.index
 *.log
 
-# Python cache & virtual environments
+# Python cache, packaging & virtual environments
 __pycache__/
 *.py[cod]
 *$py.class
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
 .venv/
 venv/
 

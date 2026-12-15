@@ -1,0 +1,73 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ayini"
+version = "0.1.0"
+description = "Modular Pakistani Constitutional & Penal Law AI Assistant, statutory PDF parser, hybrid regex+FAISS RAG engine, and SSE proxy."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+  { name = "Faraz Ahmed" },
+]
+keywords = [
+  "pakistan-law",
+  "constitution-of-pakistan",
+  "legal-ai",
+  "rag",
+  "faiss",
+  "civic-tech",
+  "ollama",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Legal Industry",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "faiss-cpu",
+  "sentence-transformers",
+  "pypdf",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.6.0",
+]
+
+[project.scripts]
+ayini = "ayini.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/fk2113169-netizen/Ayini"
+Repository = "https://github.com/fk2113169-netizen/Ayini"
+Issues = "https://github.com/fk2113169-netizen/Ayini/issues"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-v"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+src = ["src", "tests", "scripts", "server"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+ignore = ["E501"]
