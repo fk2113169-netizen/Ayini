@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ayini — Pakistani Constitutional &amp; Penal Law AI</title>
+  <style>
+    :root {
+      --bg: #0d0f12;
+      --surface: #14171c;
+      --surface-elevated: #1b1f26;
+      --surface-hover: #222730;
+      --border: #282e39;
+      --border-strong: #37404f;
+      --text: #eceff4;
+      --text-muted: #98a2b3;
+      --text-subtle: #6e7787;
+      --accent: #22c55e;
+      --accent-dim: rgba(34, 197, 94, 0.14);
+      --gold: #d4a94e;
+      --danger: #ef4444;
+      --user-bubble: #1e293b;
+      --radius: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(13, 15, 18, 0.92);
+      backdrop-filter: blur(10px);
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #163a28, #0f2419);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      background: rgba(212, 169, 78, 0.12);
+      border: 1px solid rgba(212, 169, 78, 0.28);
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    .brand-text p {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.65);
+      flex-shrink: 0;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .status-dot.off {
+      background: var(--danger);
+      box-shadow: none;
+    }
+
+    /* Endpoint Popover */
+    .popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 20px;
+      width: min(360px, calc(100vw - 32px));
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+      display: none;
+      z-index: 50;
+    }
+
+    .popover.open {
+      display: block;
+    }
+
+    .popover-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .popover-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
+    }
+
+    .field input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+    }
+
+    .popover-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #06210f;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .endpoint-feedback {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      min-height: 16px;
+    }
+
+    /* Chat Area */
+    .chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 20px 16px;
+      scroll-behavior: smooth;
+    }
+
+    .empty-state {
+      max-width: 700px;
+      margin: 28px auto 12px;
+      text-align: center;
+    }
+
+    .empty-state h2 {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.55;
+      margin-bottom: 24px;
+    }
+
+    .starter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      text-align: left;
+    }
+
+    .starter-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .starter-card:hover {
+      background: var(--surface-elevated);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .starter-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .starter-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .starter-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Messages */
+    .messages {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .msg {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 100%;
+    }
+
+    .msg.user {
+      align-items: flex-end;
+    }
+
+    .msg.assistant {
+      align-items: flex-start;
+    }
+
+    .msg-role {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0 4px;
+    }
+
+    .msg-bubble {
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      font-size: 14.5px;
+      line-height: 1.62;
+      max-width: min(740px, 100%);
+      word-wrap: break-word;
+    }
+
+    .msg.user .msg-bubble {
+      background: var(--user-bubble);
+      border: 1px solid #2b3a52;
+      white-space: pre-wrap;
+    }
+
+    .msg.assistant .msg-bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      width: 100%;
+    }
+
+    .msg.assistant .msg-bubble.streaming::after {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 14px;
+      margin-left: 4px;
+      vertical-align: text-bottom;
+      background: var(--accent);
+      animation: blink 0.9s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.15; }
+    }
+
+    /* Markdown Typography inside Assistant Bubbles */
+    .md-content h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: #f8fafc;
+      margin: 14px 0 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .md-content h3:first-child {
+      margin-top: 0;
+    }
+
+    .md-content p {
+      margin: 8px 0;
+    }
+
+    .md-content p:first-child {
+      margin-top: 0;
+    }
+
+    .md-content p:last-child {
+      margin-bottom: 0;
+    }
+
+    .md-content ul, .md-content ol {
+      margin: 8px 0 10px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .md-content strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .md-content code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: #d1fae5;
+    }
+
+    .error-banner {
+      color: #fecaca;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.32);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    /* Composer */
+    .composer-wrap {
+      padding: 10px 20px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .composer {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 10px 12px;
+      transition: border-color 0.15s ease;
+    }
+
+    .composer:focus-within {
+      border-color: var(--accent);
+    }
+
+    .composer textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.5;
+      resize: none;
+      max-height: 160px;
+      outline: none;
+    }
+
+    .composer textarea::placeholder {
+      color: var(--text-subtle);
+    }
+
+    .send-btn {
+      background: var(--accent);
+      color: #05200e;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 15px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .send-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .send-btn.stop {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .disclaimer {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .starter-grid {
+        grid-template-columns: 1fr;
+      }
+      .topbar {
+        padding: 12px 14px;
+      }
+      .chat-scroll {
+        padding: 18px 14px 12px;
+      }
+      .composer-wrap {
+        padding: 10px 14px 14px;
+      }
+      .brand-text p {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">آ</div>
+        <div class="brand-text">
+          <h1>Ayini <span class="brand-badge">PK Law</span></h1>
+          <p>Constitution of Pakistan (1973) &amp; Penal Code Assistant</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="newChatBtn" class="btn-ghost" type="button" hidden>New Chat</button>
+        <button id="endpointToggle" class="btn-ghost" type="button" aria-expanded="false">
+          <span id="statusDot" class="status-dot off"></span>
+          <span id="endpointLabel">Endpoint</span>
+        </button>
+      </div>
+
+      <div id="endpointPopover" class="popover" role="dialog" aria-label="API Endpoint Settings">
+        <div class="popover-title">RAG Proxy Endpoint</div>
+        <div class="popover-sub">
+          Hot-swap between local port 8000 and an active Cloudflare Quick Tunnel URL.
+        </div>
+        <div class="field">
+          <label for="apiUrlInput">Base URL</label>
+          <input id="apiUrlInput" type="url" placeholder="https://your-tunnel.trycloudflare.com" />
+        </div>
+        <div class="field">
+          <label for="modelInput">Model Name</label>
+          <input id="modelInput" type="text" placeholder="ayini" />
+        </div>
+        <div class="popover-actions">
+          <button id="resetEndpointBtn" class="btn-secondary" type="button">Use Localhost</button>
+          <button id="saveEndpointBtn" class="btn-primary" type="button">Save &amp; Test</button>
+        </div>
+        <div id="endpointFeedback" class="endpoint-feedback"></div>
+      </div>
+    </header>
+
+    <main id="chatScroll" class="chat-scroll">
+      <section id="emptyState" class="empty-state">
+        <h2>Pakistani Constitutional &amp; Penal Law</h2>
+        <p>
+          Ask about Fundamental Rights, Articles of the 1973 Constitution, or provisions of the
+          Pakistan Penal Code. Responses stream live with hybrid regex + FAISS grounding.
+        </p>
+
+        <div class="starter-grid">
+          <button
+            class="starter-card"
+            type="button"
+            data-prompt="Explain Article 25 of the Constitution of Pakistan regarding equality of citizens and protection against discrimination."
+          >
+            <span class="starter-tag">Article 25</span>
+            <div class="starter-title">Equality of Citizens</div>
+            <div class="starter-desc">
+              Equal protection before the law, non-discrimination, and special provisions for women &amp; children.
+            </div>
+          </button>
+
+          <button
+            class="starter-card"
+            type="button"
+            data-prompt="What do Articles 15 and 23 of the Constitution guarantee regarding freedom of movement and property rights?"
+          >
+            <span class="starter-tag">Articles 15 &amp; 23</span>
+            <div class="starter-title">Movement &amp; Property Rights</div>
+            <div class="starter-desc">
+              Scope of freedom of movement across Pakistan and the right to acquire, hold, and dispose of property.
+            </div>
+          </button>
+
+          <button
+            class="starter-card"
+            type="button"
+            data-prompt="What protections are guaranteed under Article 10A (Right to Fair Trial) of the Constitution of Pakistan?"
+          >
+            <span class="starter-tag">Article 10A</span>
+            <div class="starter-title">Right to Fair Trial</div>
+            <div class="starter-desc">
+              Due process guarantees for determining civil rights, obligations, and criminal charges.
+            </div>
+          </button>
+
+          <button
+            class="starter-card"
+            type="button"
+            data-prompt="Compare Qatl-i-Amd under Section 302 PPC with Qatl-bis-Sabab under Section 322 of the Pakistan Penal Code."
+          >
+            <span class="starter-tag">Penal Law · PPC</span>
+            <div class="starter-title">Sections 302 vs 322 PPC</div>
+            <div class="starter-desc">
+              Key elements, intent requirements, and statutory punishments under the Pakistan Penal Code.
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <div id="messages" class="messages"></div>
+    </main>
+
+    <footer class="composer-wrap">
+      <div class="composer">
+        <textarea
+          id="promptInput"
+          rows="1"
+          placeholder="Ask about an Article (e.g. Article 25) or PPC Section..."
+          aria-label="Legal question input"
+        ></textarea>
+        <button id="sendBtn" class="send-btn" type="button">Send</button>
+      </div>
+      <div class="disclaimer">
+        Ayini is an AI research assistant for Pakistani Constitutional &amp; Penal Law — for educational reference only, not formal legal advice.
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const DEFAULT_API_URL = "http://127.0.0.1:8000";
+      const DEFAULT_MODEL = "ayini";
+
+      const chatScroll = document.getElementById("chatScroll");
+      const emptyState = document.getElementById("emptyState");
+      const messagesEl = document.getElementById("messages");
+      const promptInput = document.getElementById("promptInput");
+      const sendBtn = document.getElementById("sendBtn");
+      const newChatBtn = document.getElementById("newChatBtn");
+
+      const endpointToggle = document.getElementById("endpointToggle");
+      const endpointPopover = document.getElementById("endpointPopover");
+      const endpointLabel = document.getElementById("endpointLabel");
+      const statusDot = document.getElementById("statusDot");
+      const apiUrlInput = document.getElementById("apiUrlInput");
+      const modelInput = document.getElementById("modelInput");
+      const saveEndpointBtn = document.getElementById("saveEndpointBtn");
+      const resetEndpointBtn = document.getElementById("resetEndpointBtn");
+      const endpointFeedback = document.getElementById("endpointFeedback");
+
+      let conversationHistory = [];
+      let activeAbortController = null;
+      let isStreaming = false;
+
+      function normalizeBaseUrl(raw) {
+        let url = (raw || "").trim();
+        if (!url) return DEFAULT_API_URL;
+        url = url.replace(/\/v1\/chat\/completions\/?$/i, "");
+        url = url.replace(/\/+$/, "");
+        return url;
+      }
+
+      function getApiUrl() {
+        return normalizeBaseUrl(localStorage.getItem("ayini_api_url") || DEFAULT_API_URL);
+      }
+
+      function getModelName() {
+        return (localStorage.getItem("ayini_model") || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
+      }
+
+      function updateEndpointLabel() {
+        const url = getApiUrl();
+        try {
+          const parsed = new URL(url);
+          endpointLabel.textContent = parsed.host;
+        } catch {
+          endpointLabel.textContent = "Endpoint";
+        }
+      }
+
+      async function checkHealth(silent = true) {
+        const baseUrl = getApiUrl();
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 5000);
+          const resp = await fetch(`${baseUrl}/health`, { signal: controller.signal });
+          clearTimeout(timer);
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+          statusDot.classList.toggle("off", false);
+          if (!silent) {
+            const chunks = typeof data.chunks === "number" ? ` · ${data.chunks} Articles indexed` : "";
+            endpointFeedback.textContent = `Connected (${data.model || getModelName()}${chunks})`;
+          }
+          return true;
+        } catch (err) {
+          statusDot.classList.toggle("off", true);
+          if (!silent) {
+            endpointFeedback.textContent = `Unreachable: ${err.message || "connection failed"}`;
+          }
+          return false;
+        }
+      }
+
+      // Safe HTML escaping + constrained Markdown renderer (### headings, **bold**, lists, inline code)
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatInline(escapedText) {
+        return escapedText
+          .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+          .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+      }
+
+      function renderSafeMarkdown(rawText) {
+        const escaped = escapeHtml(rawText || "");
+        const lines = escaped.split(/\r?\n/);
+        const html = [];
+        let listType = null; // "ul" | "ol" | null
+        let paragraphLines = [];
+
+        function flushParagraph() {
+          if (!paragraphLines.length) return;
+          html.push(`<p>${paragraphLines.map(formatInline).join("<br>")}</p>`);
+          paragraphLines = [];
+        }
+
+        function closeList() {
+          if (!listType) return;
+          html.push(`</${listType}>`);
+          listType = null;
+        }
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed) {
+            flushParagraph();
+            closeList();
+            continue;
+          }
+
+          const headingMatch = trimmed.match(/^#{1,4}\s+(.+)$/);
+          if (headingMatch) {
+            flushParagraph();
+            closeList();
+            html.push(`<h3>${formatInline(headingMatch[1])}</h3>`);
+            continue;
+          }
+
+          const ulMatch = trimmed.match(/^(?:-|\*|•)\s+(.+)$/);
+          if (ulMatch) {
+            flushParagraph();
+            if (listType !== "ul") {
+              closeList();
+              listType = "ul";
+              html.push("<ul>");
+            }
+            html.push(`<li>${formatInline(ulMatch[1])}</li>`);
+            continue;
+          }
+
+          const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+          if (olMatch) {
+            flushParagraph();
+            if (listType !== "ol") {
+              closeList();
+              listType = "ol";
+              html.push("<ol>");
+            }
+            html.push(`<li>${formatInline(olMatch[1])}</li>`);
+            continue;
+          }
+
+          closeList();
+          paragraphLines.push(trimmed);
+        }
+
+        flushParagraph();
+        closeList();
+        return html.join("");
+      }
+
+      function appendMessage(role, content, streaming = false) {
+        emptyState.hidden = true;
+        newChatBtn.hidden = false;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = `msg ${role}`;
+
+        const roleLabel = document.createElement("div");
+        roleLabel.className = "msg-role";
+        roleLabel.textContent = role === "user" ? "You" : "Ayini";
+
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble" + (role === "assistant" ? " md-content" : "");
+        if (streaming) bubble.classList.add("streaming");
+
+        if (role === "user") {
+          bubble.textContent = content;
+        } else {
+          bubble.innerHTML = renderSafeMarkdown(content);
+        }
+
+        wrapper.appendChild(roleLabel);
+        wrapper.appendChild(bubble);
+        messagesEl.appendChild(wrapper);
+        chatScroll.scrollTop = chatScroll.scrollHeight;
+        return bubble;
+      }
+
+      function setStreamingState(streaming) {
+        isStreaming = streaming;
+        sendBtn.textContent = streaming ? "Stop" : "Send";
+        sendBtn.classList.toggle("stop", streaming);
+        promptInput.disabled = streaming;
+      }
+
+      async function sendPrompt(text) {
+        const clean = (text || "").trim();
+        if (!clean || isStreaming) return;
+
+        promptInput.value = "";
+        promptInput.style.height = "auto";
+
+        conversationHistory.push({ role: "user", content: clean });
+        appendMessage("user", clean);
+
+        const assistantBubble = appendMessage("assistant", "", true);
+        let accumulated = "";
+
+        setStreamingState(true);
+        activeAbortController = new AbortController();
+
+        try {
+          const resp = await fetch(`${getApiUrl()}/v1/chat/completions`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model: getModelName(),
+              messages: conversationHistory,
+              stream: true,
+              temperature: 0.2
+            }),
+            signal: activeAbortController.signal
+          });
+
+          if (!resp.ok) {
+            const errText = await resp.text();
+            throw new Error(`Server returned ${resp.status}: ${errText}`);
+          }
+
+          statusDot.classList.toggle("off", false);
+
+          const reader = resp.body.getReader();
+          const decoder = new TextDecoder("utf-8");
+          let buffer = "";
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split(/\r?\n/);
+            buffer = lines.pop() || "";
+
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed || !trimmed.startsWith("data:")) continue;
+              const payloadStr = trimmed.slice(5).trim();
+              if (payloadStr === "[DONE]") continue;
+
+              try {
+                const parsed = JSON.parse(payloadStr);
+                const choice = parsed.choices && parsed.choices[0];
+                const delta =
+                  (choice && choice.delta && choice.delta.content) ||
+                  (choice && choice.message && choice.message.content) ||
+                  "";
+                if (delta) {
+                  accumulated += delta;
+                  assistantBubble.innerHTML = renderSafeMarkdown(accumulated);
+                  chatScroll.scrollTop = chatScroll.scrollHeight;
+                }
+              } catch {
+                // Ignore incomplete or keepalive SSE JSON frames.
+              }
+            }
+          }
+
+          if (accumulated.trim()) {
+            conversationHistory.push({ role: "assistant", content: accumulated });
+          } else {
+            assistantBubble.innerHTML = renderSafeMarkdown(
+              "No response tokens were received from the server."
+            );
+          }
+        } catch (err) {
+          if (err.name === "AbortError") {
+            if (accumulated.trim()) {
+              conversationHistory.push({ role: "assistant", content: accumulated });
+            }
+          } else {
+            statusDot.classList.toggle("off", true);
+            const msg = escapeHtml(err.message || "Request failed.");
+            assistantBubble.innerHTML = `<div class="error-banner">Connection error: ${msg}</div>`;
+            conversationHistory.pop();
+          }
+        } finally {
+          assistantBubble.classList.remove("streaming");
+          activeAbortController = null;
+          setStreamingState(false);
+          promptInput.focus();
+        }
+      }
+
+      // Event wiring
+      sendBtn.addEventListener("click", () => {
+        if (isStreaming && activeAbortController) {
+          activeAbortController.abort();
+          return;
+        }
+        sendPrompt(promptInput.value);
+      });
+
+      promptInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendPrompt(promptInput.value);
+        }
+      });
+
+      promptInput.addEventListener("input", () => {
+        promptInput.style.height = "auto";
+        promptInput.style.height = `${Math.min(promptInput.scrollHeight, 160)}px`;
+      });
+
+      document.querySelectorAll(".starter-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          sendPrompt(card.getAttribute("data-prompt"));
+        });
+      });
+
+      newChatBtn.addEventListener("click", () => {
+        if (isStreaming && activeAbortController) {
+          activeAbortController.abort();
+        }
+        conversationHistory = [];
+        messagesEl.innerHTML = "";
+        emptyState.hidden = false;
+        newChatBtn.hidden = true;
+        promptInput.focus();
+      });
+
+      endpointToggle.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = endpointPopover.classList.toggle("open");
+        endpointToggle.setAttribute("aria-expanded", String(isOpen));
+        if (isOpen) {
+          apiUrlInput.value = getApiUrl();
+          modelInput.value = getModelName();
+          endpointFeedback.textContent = "";
+        }
+      });
+
+      saveEndpointBtn.addEventListener("click", async () => {
+        localStorage.setItem("ayini_api_url", normalizeBaseUrl(apiUrlInput.value));
+        localStorage.setItem("ayini_model", (modelInput.value || DEFAULT_MODEL).trim());
+        updateEndpointLabel();
+        endpointFeedback.textContent = "Testing connection...";
+        await checkHealth(false);
+      });
+
+      resetEndpointBtn.addEventListener("click", async () => {
+        apiUrlInput.value = DEFAULT_API_URL;
+        modelInput.value = DEFAULT_MODEL;
+        localStorage.setItem("ayini_api_url", DEFAULT_API_URL);
+        localStorage.setItem("ayini_model", DEFAULT_MODEL);
+        updateEndpointLabel();
+        endpointFeedback.textContent = "Testing localhost...";
+        await checkHealth(false);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (
+          endpointPopover.classList.contains("open") &&
+          !endpointPopover.contains(e.target) &&
+          !endpointToggle.contains(e.target)
+        ) {
+          endpointPopover.classList.remove("open");
+          endpointToggle.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      updateEndpointLabel();
+      checkHealth(true);
+    })();
+  </script>
+</body>
+</html>

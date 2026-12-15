@@ -1,0 +1,23 @@
+# Model weights & binary artifacts
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+
+# Vector index & logs
+*.index
+*.log
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Environment & OS files
+.env
+.env.*
+.DS_Store
+Thumbs.db
